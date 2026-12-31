@@ -2345,7 +2345,7 @@ function draw(B) {
         if (e.boss) { dim = { at: clock, col: '255,240,200' }; AU.cue('bossdown'); buzz(70); } else if (e.elite) buzz(70);
       }
     }
-    else if (f.k === 'mantle') { const end = B.path.pts[B.path.pts.length - 1]; say(end[0] - 0.8, end[1] - 1.9, 'Blocked!', '#8fdcff', true); if (!f.left) say(f.x, f.y - 0.9, 'Cloak used up', '#8fdcff'); burst('leave', '#6fd0ff', end[0] - 1, end[1] + 0.3, 3, 0.8); AU.cue('block'); buzz(25); }
+    else if (f.k === 'mantle') { const end = B.path.pts[B.path.pts.length - 1]; say(end[0] - 2.4, end[1] - 1.5, 'Blocked!', '#8fdcff', true); if (!f.left) say(f.x, f.y - 0.9, 'Cloak used up', '#8fdcff'); burst('leave', '#6fd0ff', end[0] - 1, end[1] + 0.3, 3, 0.8); AU.cue('block'); buzz(25); }
     else if (f.k === 'grow') { burst('evolve', '#ffe08a', f.x, f.y + 0.4, 3, 1); const t = B.towers.find((q) => q.x + 0.5 === f.x && q.y + 0.5 === f.y); if (t) { t.born = clock; t.flashUntil = clock + 0.18; } shake(16); buzz(70); }
     else if (f.k === 'place') { const t = B.towers.find((q) => q.x + 0.5 === f.x && q.y + 0.5 === f.y); if (t) t.born = clock; AU.cue('place', (f.x / BS.GW) * 2 - 1); buzz(25); burst('arrive', t ? (HIT[t.type] || HIT.normal)[1] : '#ffe08a', f.x, f.y + 0.36, 2.4, 0.8); }
     else if (f.k === 'shot') {
