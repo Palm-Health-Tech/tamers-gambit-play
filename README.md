@@ -10,6 +10,6 @@ The page is one static file. It loads nothing from other sites and has no tracki
 
 ## Art
 
-The creatures on the battlefield are cut out of the studio's own painted card art, and so is the Haven lighthouse. The grass is a studio texture. The road, the rift, the light and the new sound effects are drawn or made in code. The 12x12 pixel creatures are `placeholder` art, shown only as unknown silhouettes in the Museum, or if a cut-out is missing. The music belongs to the studio.
+The creatures on the battlefield are cut out of the studio's own painted card art, and so is the Haven lighthouse. The grass is a studio texture. The road, the rift, the light and the new sound effects are drawn or made in code. The animated hits, arrivals, defeats and other battle effects come from the studio's own effects library (13 sets, all with a traced source). The 12x12 pixel creatures are `placeholder` art, shown only as unknown silhouettes in the Museum, or if a cut-out is missing. The music belongs to the studio.
 
 Fonts: Pixelify Sans and Figtree, both under the SIL Open Font License 1.1.
