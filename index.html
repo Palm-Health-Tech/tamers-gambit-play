@@ -379,6 +379,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 
 const ENV = (typeof process !== "undefined" && process.env) || {};
 const HP_SCALE = +(ENV.HPS || 0.55), ACT2 = +(ENV.ACT2 || 1.2), ACT3 = +(ENV.ACT3 || 1.45), BOSSM = +(ENV.BOSSM || 7);
+const FOE_GAP = 0.8;
 const GW = 12, GH = 8;                 // battle grid in tiles
 const QUARTET = { fire: 1, ice: 1, electric: 1, ghost: 1 };   // canon Cleanse Quartet
 const BLIGHT_FORMS = { brackle: 1, ashmaw: 1, sporewretch: 1 };
@@ -667,7 +668,7 @@ function makeEnemy(B, sid, opts) {
   const act = B.act;
   const actMul = [0, 1, ACT2, ACT3][act];
   const floorMul = 1 + 0.045 * B.floor;
-  let hp = (s.hp * 1.16 + s.df * 0.74) * actMul * floorMul * B.hpScale;
+  let hp = (s.hp * 1.36 + s.df * 0.87) * actMul * floorMul * B.hpScale;
   let speed = 0.62 + s.spd / 190;
   let armor = 0, leak = 1;
   if (opts.elite) { hp *= 3.2; armor = act; leak = 4; speed *= 0.9; }
@@ -971,6 +972,7 @@ function step(B, dt) {
     if (e.enraged) mul *= 1.6;
     let held = e.holdUntil > B.t;
     if (!held) for (const z of B.zones) if (z.k === 'contain' && Math.hypot(e.x - z.x, e.y - z.y) <= z.r) { held = !e.boss; if (e.boss) mul *= 0.5; }
+    e.was = e.dist; e.held = held;
     if (!held) e.dist += e.speed * mul * dt;
     const p = posAt(B.path, e.dist); e.x = p[0]; e.y = p[1];
     if (e.boss) bossAct(B, e, dt);
@@ -984,6 +986,15 @@ function step(B, dt) {
       B.run.hp -= dmg; if (!guard || dmg) { B.leaked += e.leak; B.fx.push({ k: 'leak', t: 0, life: 0.6, dmg }); }
       if (B.run.hp <= 0) { B.run.hp = 0; B.phase = 'done'; B.result = 'lose'; return; }
     }
+  }
+  // foes keep a body's width apart: a faster one waits behind (it can still pass one that is held or a boss)
+  let lead = null;
+  for (const e of B.enemies.filter((q) => q.alive && !q.boss).sort((p, q) => q.dist - p.dist)) {
+    if (lead && !lead.held && e.was != null && e.dist > lead.dist - FOE_GAP) {
+      e.dist = Math.max(e.was, Math.min(e.dist, lead.dist - FOE_GAP));
+      const p = posAt(B.path, e.dist); e.x = p[0]; e.y = p[1];
+    }
+    lead = e;
   }
 
   // towers fire
@@ -1742,7 +1753,7 @@ function startDrag(e, what) {
     window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
     if (ghost) ghost.remove();
     finger = null;
-    if (swiped) { noClick = performance.now() + 350; document.getElementById('hand').style.scrollSnapType = ''; }
+    if (swiped) { noClick = performance.now() + 350; const strip = document.getElementById('hand'); if (strip) strip.style.scrollSnapType = ''; }
     if (!drag) return;
     const was = drag; drag = null; hover = null; noClick = performance.now() + 350;
     const lost = gone();
