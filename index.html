@@ -125,7 +125,7 @@ p { margin: 0; }
 .piles { font-family: var(--f-display); font-size: 13px; color: var(--muted); }
 .spacer { flex: 1; }
 .hand { display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 8px; scroll-snap-type: x proximity; }
-.hand .card { flex: 0 0 138px; scroll-snap-align: start; touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hand .card { flex: 0 0 138px; scroll-snap-align: start; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .hand .card img { pointer-events: none; -webkit-user-drag: none; }
 @media (max-width: 480px) {
   .app .field { align-self: stretch; width: auto; min-width: 0; margin-inline: -12px; border-radius: 0; border-width: 1px 0; }
@@ -1671,7 +1671,8 @@ function battleScreen() {
     const i = [...el.parentNode.children].indexOf(el), c = battle.hand[i];
     if (!c) return;
     const d = BS.cardDef(c);
-    if (d.cost <= battle.energy && !(d.kind === 'm' && battle.towers.length >= battle.slots)) startDrag(e, { card: i, img: el.querySelector('.art img')?.src });
+    const playable = d.cost <= battle.energy && !(d.kind === 'm' && battle.towers.length >= battle.slots);
+    if (playable || e.pointerType === 'touch') startDrag(e, { card: i, scroll: !playable, img: el.querySelector('.art img')?.src });
   });
   drag = null; finger = null;
   if (museum.firstFloor == null || (run.act === 1 && run.floor < museum.firstFloor)) { museum.firstFloor = run.floor; save(MUSEUM_KEY, museum); }
@@ -1688,7 +1689,9 @@ function towerAt(B, p) { return B.towers.find((q) => q.x === p[0] && q.y === p[1
 function overField(e) { const r = cv.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }
 function startDrag(e, what) {
   if (e.button > 0 || finger != null) return;
-  const from = [e.clientX, e.clientY], id = e.pointerId, fight = battle, began = performance.now();
+  const from = [e.clientX, e.clientY], id = e.pointerId, fight = battle;
+  const scrolled = what.card != null ? document.getElementById('hand').scrollLeft : 0;
+  let swiped = false;
   const handTop = what.card != null ? document.getElementById('hand').getBoundingClientRect().top : 0;
   finger = id;
   const held = what.card != null ? battle.hand[what.card] : null;
@@ -1719,7 +1722,11 @@ function startDrag(e, what) {
     if (held) what.card = fight.hand.indexOf(held);
     if (!drag) {
       const dx = Math.abs(ev.clientX - from[0]), dy = Math.abs(ev.clientY - from[1]);
-      if (Math.hypot(dx, dy) < 10 || (up && held && ev.clientY >= handTop && dx > dy * 2.2)) return;   // a sideways swipe scrolls the hand
+      if (Math.hypot(dx, dy) < 10) return;
+      if (up && held && (ev.clientY >= handTop || what.scroll)) {   // still in the hand: a swipe scrolls it
+        const strip = document.getElementById('hand'); if (!swiped) { swiped = true; strip.style.scrollSnapType = 'none'; }
+        strip.scrollLeft = scrolled - (ev.clientX - from[0]); return;
+      }
       drag = what;
       if (what.card != null) { selected = what.card; towerSel = null; AU.cue('lift'); buzz(10); }
       else towerSel = what.tower;
@@ -1735,12 +1742,12 @@ function startDrag(e, what) {
     window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
     if (ghost) ghost.remove();
     finger = null;
+    if (swiped) { noClick = performance.now() + 350; document.getElementById('hand').style.scrollSnapType = ''; }
     if (!drag) return;
     const was = drag; drag = null; hover = null; noClick = performance.now() + 350;
     const lost = gone();
     let drop = !lost && ev.type === 'pointerup' && overField(at(ev)) ? tileAt(at(ev)) : null;
     if (drop && isMon()) drop = landing(ev);
-    if (up && held && performance.now() - began < 180) drop = null;   // a flick to scroll the page plays nothing
     if (!drop) AU.cue('cancel');
     if (held && !lost) was.card = fight.hand.indexOf(held);
     if (was.card != null) {
@@ -1803,6 +1810,7 @@ function beginWave() {
   refreshBattleUI();
 }
 function handTap(i) {
+  if (performance.now() < noClick) return;   // the finger was scrolling, not tapping
   const B = battle;
   const c = B.hand[i];
   const d = BS.cardDef(c);
@@ -2410,15 +2418,7 @@ function draw(B) {
     } });
   }
   if (ghost) actors.push({ y0: ghost.y + 0.86, draw: () => drawActor(B, { sid: ghost.sid, x: (ghost.x + 0.5) * TS, y: (ghost.y + 0.86) * TY, size: TS * 1.25, dx: 0, dy: 0, pace: 3, alpha: 0.6 }) });
-  const shown = new Map();
-  let ahead = 1e9;
-  for (const e of B.enemies.slice().sort((p, q) => q.dist - p.dist)) {
-    if (e.boss) continue;
-    const d = Math.max(0, e.dist - 0.75, Math.min(e.dist, ahead - 0.8));
-    ahead = d; shown.set(e.id, BS.posAt(B.path, d));
-  }
   for (const e of B.enemies) actors.push({ y0: e.y + 0.3, draw: () => {
-    const at = shown.get(e.id) || [e.x, e.y];
     const k = kick[e.id], since = k ? clock - k.at : 9;
     const push = !STILL && since >= 0 && since < 0.12 ? (1 - since / 0.12) * TS * (k.hard ? 0.14 : 0.05) : 0;
     const jit = !STILL && k && k.hard && since >= 0 && since < 0.08 ? Math.sin(clock * 130) * TS * 0.06 : 0;
@@ -2426,7 +2426,7 @@ function draw(B) {
     if (Math.hypot(mx, my) > 0.02) { Object.assign(was, facing(mx, my), { x: e.x, y: e.y }); if (Math.abs(mx) > Math.abs(my)) was.left = mx < 0; }
     // neighbours keep to alternate sides of the road, so a queue reads as separate creatures
     const side = e.boss ? 0 : (e.id % 2 ? 0.17 : -0.17), across = was.d === 'r';
-    const x = at[0] * TS + (across ? 0 : side * TS) + (push ? k.dx * push : 0) + jit, y = (at[1] + 0.3) * TY + (across ? side * TY * 0.7 : 0) + (push ? k.dy * push : 0), held2 = e.holdUntil > B.t;
+    const x = e.x * TS + (across ? 0 : side * TS) + (push ? k.dx * push : 0) + jit, y = (e.y + 0.3) * TY + (across ? side * TY * 0.7 : 0) + (push ? k.dy * push : 0), held2 = e.holdUntil > B.t;
     const flat = ANIM[e.sid] && ANIM[e.sid].flat;   // side-on rigs keep facing the way they last headed
     const own = !!(ANIM[e.sid] && ANIM[e.sid].a.walk && img('an-' + e.sid));   // its own walk cycle replaces the step below
     // still art walks by distance covered: push off, rise, lean the way it is going, land and squash
