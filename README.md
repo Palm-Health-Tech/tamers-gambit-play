@@ -1,6 +1,6 @@
 # Blight Siege
 
-A free browser roguelike set in the world of Tamer's Gambit. Build a deck of creature cards, play them as towers along the road, and climb three acts against the Blight.
+A free browser roguelike set in the world of Tamer's Gambit. Build a deck of creature cards, send the creatures out to guard the road, and climb three acts against the Blight.
 
 Play it here: https://palm-health-tech.github.io/tamers-gambit-play/
 
@@ -10,6 +10,6 @@ The page is one static file. It loads nothing from other sites and has no tracki
 
 ## Art
 
-The 12x12 pixel creatures on the battlefield are `placeholder` art. The painted card art, music and sounds belong to the studio.
+The creatures on the battlefield are cut out of the studio's own painted card art, and so is the Haven lighthouse. The grass is a studio texture. The road, the rift, the light and the new sound effects are drawn or made in code. The 12x12 pixel creatures are `placeholder` art, shown only as unknown silhouettes in the Museum, or if a cut-out is missing. The music belongs to the studio.
 
 Fonts: Pixelify Sans and Figtree, both under the SIL Open Font License 1.1.
