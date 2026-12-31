@@ -469,7 +469,7 @@ const EVENT_TEXT = {
   scorched_field: 'Fire creatures +40% this wave. Fire foes move 20% faster.',
   tidal_field: 'Water creatures +40% this wave. Water foes move 20% faster.',
   storm_field: 'Electric creatures +40% this wave. Electric foes move 20% faster.',
-  hushnest: 'Tap Capekit or its grown forms. Stops 2 foes at your Haven, or sleep. Bosses only softened.',
+  hushnest: 'For Capekit and its grown forms. Stops 2 foes or sleeps. Softens bosses. Wearer fights slower.',
   lullaby: 'All foes move 35% slower for 6s.',
 };
 function cardDef(c) { return c.k === 'e' ? eventCard(c.s) : speciesCard(c.s); }
@@ -800,7 +800,7 @@ function playCard(B, i, x, y) {
   } else if (def.effect === 'mantle') {
     if (mantled(B)) return { ok: false, why: 'Hushnest is already with a partner.' };
     const t = x == null ? null : mantleAt(B, x, y);
-    if (!t) return { ok: false, why: B.towers.some((q) => MANTLE_PARTNERS[q.sid]) ? 'Tap Capekit or Vaelcloak to give it the Mantle.' : 'Send out Capekit or Vaelcloak first. Only they can wear the Mantle.' };
+    if (!t) return { ok: false, why: B.towers.some((q) => MANTLE_PARTNERS[q.sid]) ? 'Tap Capekit, Sproutscout or Vaelcloak to give it the Mantle.' : 'Send out Capekit, Sproutscout or Vaelcloak first. Only they can wear the Mantle.' };
     t.mantle = B.mantleLeft || 2;
     B.inPlay.push(c);          // stays with its partner for the rest of this battle
     B.fx.push({ k: 'place', x: t.x + 0.5, y: t.y + 0.5, t: 0, life: 0.5 });
@@ -1481,7 +1481,7 @@ function howtoScreen() {
 
 function starterScreen() {
   app.append(h('h2', null, 'Choose your partner'));
-  app.append(h('p', { class: 'muted' }, 'Your partner starts in the deck with five cheap creatures and three event cards. Each partner brings a charm for its type.'));
+  app.append(h('p', { class: 'muted' }, 'Your partner starts in the deck with five cheap creatures and four support cards. Each partner brings a charm for its type.'));
   const grid = h('div', { class: 'cards' });
   BS.STARTERS.forEach((sid) => {
     const wrap = h('div', { class: 'stack' });
@@ -2171,7 +2171,7 @@ function draw(B) {
 // Sammy's three hints, only until a player has started a first wave. After that the scene speaks for itself.
 function hint(B) {
   if (museum.taught || B.phase !== 'build') return '';
-  if (selected >= 0 && B.hand[selected] && B.hand[selected].s === 'hushnest') return B.towers.some((t) => t.sid === 'g19' || t.sid === 'g20' || t.sid === 'brambleknight') ? 'Tap Capekit to give it the Mantle.' : 'Send out Capekit first. Then give it the Mantle.';
+  if (selected >= 0 && B.hand[selected] && B.hand[selected].s === 'hushnest') return B.towers.some((t) => t.sid === 'g19' || t.sid === 'g20' || t.sid === 'brambleknight') ? 'Tap the blue ring to give the Mantle.' : 'Send out Capekit first. Then give it the Mantle.';
   if (selected >= 0) return 'Good pick! Tap where the grass glows.';
   if (!B.towers.length) return 'Pick a creature below to guard the road.';
   return B.hand.some((c) => { const d = BS.cardDef(c); return d.kind === 'm' && d.cost <= B.energy; }) ? 'Add another, or tap the purple rift to start.' : 'Tap the purple rift when you are ready.';
