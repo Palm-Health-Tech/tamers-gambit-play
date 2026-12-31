@@ -1727,7 +1727,7 @@ function startDrag(e, what) {
     if (was.card != null) {
       if (drop) {
         if (BS.needsTarget(BS.cardDef(held))) fieldTap(drop, pointAt(at(ev)));
-        else if (fight.phase === 'build') toast('Play this once foes are on the road.');
+        else if (fight.phase === 'build' && held.s === 'lullaby') toast('Play Lullaby once foes are on the road.');
         else { const r = BS.playCard(fight, was.card, null, null); if (!r.ok) toast(r.why); else { AU.sfx('deal'); toast(BS.cardDef(held).name + ' played.'); } selected = -1; }
       }
       selected = -1;
@@ -1791,7 +1791,8 @@ function handTap(i) {
   towerSel = null;
   if (d.kind === 'm' && B.towers.length >= B.slots) { toast('Your team is full (' + B.slots + '). Tap a creature on the field and Recall it first.'); nudge('tmeter', 'no'); return; }
   if (!BS.needsTarget(d)) {
-    if (selected === i) { const r = BS.playCard(B, i, null, null); if (!r.ok) toast(r.why); else AU.sfx('deal'); selected = -1; }
+    if (selected === i && c.s === 'lullaby' && B.phase === 'build') { toast('Play Lullaby once foes are on the road.'); selected = -1; }
+    else if (selected === i) { const r = BS.playCard(B, i, null, null); if (!r.ok) toast(r.why); else AU.sfx('deal'); selected = -1; }
     else { selected = i; AU.sfx('pickup'); toast('Tap ' + d.name + ' again to play it.'); }
   } else {
     selected = selected === i ? -1 : i;
@@ -1900,7 +1901,7 @@ function loop(now) {
       const c = BS.cardDef(B.hand[selected]), strong = c.kind === 'm' ? beats(c.type) : [];
       tip = c.name + ': ' + (c.kind === 'm'
         ? (B.phase === 'wave' && B.enemies.length ? '\u25B2 strong, \u25BC weak.' : DOES[c.type] + '.' + (strong.length && strong.length < 4 ? ' Beats ' + strong.map(dragon).join(', ') + '.' : ''))
-        : c.effect === 'mantle' ? 'put it on Capekit.' : BS.needsTarget(c) ? 'tap where you want it.' : 'tap it again.');
+        : c.effect === 'mantle' ? 'put it on ' + D.species[(B.towers.find((t) => PARTNER[t.sid]) || { sid: 'g19' }).sid].n + '.' : BS.needsTarget(c) ? 'tap where you want it.' : 'tap it again.');
     }
     if (ban.dataset.tip !== tip) {
       ban.dataset.tip = tip;
