@@ -416,7 +416,7 @@ const CHARMS = {
   stone_gate:    { name: 'Stone Gate',     text: 'Blocks the first 4 Haven damage each battle.' },
   survey_stake:  { name: 'Survey Stake',   text: 'Room for 1 more creature on the field.' },
   gold_tag:      { name: 'Gold Tag',       text: '+40% gold from battles.' },
-  grow_tonic:    { name: 'Grow Tonic',     text: 'Creatures can Grow after 5 knockouts, and Grow costs 1 less.' },
+  grow_tonic:    { name: 'Grow Tonic',     text: 'Creatures can Grow after turning back 5 foes, and Grow costs 1 less.' },
   frost_bell:    { name: 'Frost Bell',     text: 'Ice and Electric creatures deal +25%.' },
 };
 const STARTER_CHARM = { flarepup: 'hearth_coal', bubbril: 'tide_shell', thornit: 'seed_pouch' };
@@ -1062,7 +1062,7 @@ function battleRewards(run, B) {
   const gold = Math.round((kind === 'boss' ? 90 : kind === 'elite' ? 40 : 18) * (1 + 0.1 * run.act) * (run.charms.includes('gold_tag') ? 1.4 : 1) + R.i(run.rng, 8));
   const rw = { gold, cards: cardChoices(run, 3, { mythic: kind === 'elite' && R.f(run.rng) < 0.35 }), charm: null, legends: null };
   // up to two of the three cards are creatures saved in this fight (latest first)
-  const saved = [...new Set((B.saved || []).slice().reverse())].filter((id) => run.act > 1 || (D.species[id].s === 1 && D.species[id].c <= 4)).slice(0, 2).map((s) => ({ k: 'm', s, saved: true }));
+  const saved = [...new Set((B.saved || []).slice().reverse())].filter((id) => run.act > 1 || (D.species[id].stage === 1 && speciesCard(id).cost <= 4)).slice(0, 2).map((s) => ({ k: 'm', s, saved: true }));
   if (saved.length) {
     const first = kind === 'elite' ? rw.cards.slice(0, 1) : [];
     const rest = rw.cards.slice(first.length).filter((c) => !saved.some((q) => q.k === c.k && q.s === c.s));
@@ -1533,7 +1533,7 @@ function titleScreen() {
     h('div', { class: 'kicker' }, "A Tamer's Gambit run"),
     h('h1', null, 'Blight', h('span', null, 'Siege')),
     (hiArt('plate-title') ? h('div', { class: 'plate-hero', style: 'background-image:url("' + hiArt('plate-title') + '")' }) : null),
-    h('p', { class: 'lede' }, 'The Blight has taken the creatures, and you can take them back. Break the Blight on one and it comes home to join you. Build a deck of creature cards, send them out to guard the road, and climb three acts to reach Sporewretch. Clear each act\'s Blight-form boss and a purified legendary joins your deck.'),
+    h('p', { class: 'lede' }, 'The Blight has taken the creatures, and you can take them back. Break the Blight on one and it comes home, and may join you. Build a deck of creature cards, send them out to guard the road, and climb three acts to reach Sporewretch. Clear each act\'s Blight-form boss and a purified legendary joins your deck.'),
     parade,
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', type: 'button', onclick: () => go('starter') }, 'New run'),
@@ -1554,7 +1554,7 @@ function howtoScreen() {
       h('li', null, 'Every card says what its type does and what it is strong against. The next wave is listed under the field. Tap a foe to see what beats it.'),
       h('li', null, 'You save creatures, you do not kill them. Break a Blighted foe (pink edge) and it walks home to your lighthouse. After the fight you can invite one into your deck.'),
       h('li', null, 'Blighted foes (pink edge) take double damage from the Cleanse Quartet: Fire, Ice, Electric and Ghost. Purify strips their Blight.'),
-      h('li', null, 'A creature with 8 knockouts can Grow into its evolution for the rest of the battle. At rest sites you can Grow a card for good.'),
+      h('li', null, 'A creature with 8 foes turned back can Grow into its evolution for the rest of the battle. At rest sites you can Grow a card for good.'),
       h('li', null, 'Foes that reach the lighthouse on the right cost Haven HP, and its light fades. HP carries across the whole run. At 0, the run ends.'),
       h('li', null, 'Beat a boss to recruit one of three purified legendaries. Everything you recruit goes into your Museum.')),
     h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => go('title') }, 'Back'), h('button', { class: 'btn', type: 'button', onclick: showTypes }, 'What each type does'))));
@@ -2814,7 +2814,7 @@ function endScreen() {
   const panel = h('div', { class: 'panel' },
     h('div', { class: 'kicker', style: 'font-family:var(--f-display);color:' + (won ? 'var(--seal)' : 'var(--blight)') + ';letter-spacing:.2em' }, won ? 'VICTORY' : 'THE HAVEN FALLS'),
     h('h2', null, won ? 'Sporewretch is purified' : 'Act ' + run.act + ', floor ' + ((run.pos ? run.pos[0] : 0) + 1)),
-    h('p', { class: 'muted' }, run.stats.battles + ' battles won · ' + run.stats.kills + ' knockouts · ' + run.stats.recruited.length + ' species recruited this run.'));
+    h('p', { class: 'muted' }, run.stats.battles + ' battles won · ' + run.stats.kills + ' foes turned back · ' + run.stats.recruited.length + ' species recruited this run.'));
   const g = h('div', { class: 'museum' });
   run.stats.recruited.forEach((sid) => g.append(h('div', { class: 'got' + (D.species[sid].r !== 'common' ? ' leg' : '') }, h('img', { src: speciesArt(sid) || spriteURL(sid), class: speciesArt(sid) ? 'hi' : '', alt: '' }), h('span', null, D.species[sid].n))));
   panel.append(h('h3', null, 'Added to your Museum'), g);
